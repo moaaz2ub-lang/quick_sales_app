@@ -1,424 +1,181 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quick Sales — Retail KPI Dashboard</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Quick Sales — KPI Dashboard</title>
 
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#0f172a">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Quick Sales">
-    <link rel="apple-touch-icon" href="icon-192.png">
+  <!-- PWA & iOS Meta -->
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Quick Sales" />
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        slate: {
-                            850: '#151e2e',
-                            950: '#0a0f1c',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        input[type="number"]::-webkit-inner-spin-button,
-        input[type="number"]::-webkit-outer-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-        input[type="number"] {
-            -moz-appearance: textfield;
-        }
-        body {
-            background: radial-gradient(circle at top right, #f1f5f9 0%, #e2e8f0 100%);
-        }
-        #splashScreen {
-            position: fixed;
-            inset: 0;
-            z-index: 99999;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #0a0f1c;
-            opacity: 1;
-            transition: opacity 0.45s ease;
-            cursor: pointer;
-        }
-        #splashScreen img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-        }
-    </style>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./34084865-8484-4E00-A424-F36C3B819C68.PNG" />
+  <link rel="icon" type="image/png" href="./34084865-8484-4E00-A424-F36C3B819C68.PNG" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      margin: 0;
+      background: #0a0f1c;
+      color: #f1f5f9;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #0a0f1c;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 24px;
+      transition: opacity 0.25s ease;
+    }
+    #splash-screen.hidden-splash {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #splash-screen img {
+      width: min(260px, 72vw);
+      max-height: 55vh;
+      object-fit: contain;
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+  </style>
 </head>
-<body class="font-sans text-slate-800 min-h-screen antialiased selection:bg-emerald-100 selection:text-emerald-900">
+<body>
+  <!-- شاشة افتتاح قابلة للإغلاق -->
+  <div id="splash-screen" role="dialog" aria-label="شاشة البداية">
+    <img src="./splash.jpg.JPEG" alt="Quick Sales Splash" onerror="this.src='./34084865-8484-4E00-A424-F36C3B819C68.PNG'" />
+    <button
+      id="enter-app-btn"
+      type="button"
+      class="px-6 py-3 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm shadow-lg active:scale-95 transition"
+    >
+      دخول لوحة المبيعات
+    </button>
+  </div>
 
-    <!-- Splash Screen Overlay -->
-    <div id="splashScreen" onclick="window.__hideSplash && window.__hideSplash()" title="Tap to skip">
-        <img src="./splash.jpg.JPEG" alt="Quick Sales Clocks Splash">
-    </div>
-
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
-        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-            <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-2xl bg-slate-900 flex items-center justify-center shadow-lg shadow-slate-900/20 text-emerald-400">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"></path>
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Quick Sales</h1>
-                    <p class="text-sm text-slate-500 font-medium">Real-time retail KPI tracker & instant report generator</p>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-2.5 self-start sm:self-center">
-                <button id="resetBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-600 font-semibold text-sm shadow-sm hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 active:scale-95 transition-all">
-                    Clear / Reset
-                </button>
-            </div>
-        </header>
-
-        <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-            <section class="lg:col-span-7 bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-200/80 p-5 sm:p-8">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label for="dateInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Date</label>
-                        <input type="date" id="dateInput" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    </div>
-                    <div>
-                        <label for="storeInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Store</label>
-                        <input type="text" id="storeInput" list="storeSuggestions" placeholder="e.g., Store #104 - Madinah" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                        <datalist id="storeSuggestions">
-                            <option value="Al Noor Mall"></option>
-                            <option value="Al Rashid Mega Mall"></option>
-                            <option value="Red Sea Mall"></option>
-                            <option value="Riyadh Park"></option>
-                            <option value="Mall of Arabia"></option>
-                            <option value="Nakheel Mall"></option>
-                        </datalist>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
-                    <div>
-                        <label for="targetInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Target</label>
-                        <input type="number" id="targetInput" step="any" min="0" inputmode="decimal" placeholder="0" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-mono font-semibold text-lg">
-                    </div>
-                    <div>
-                        <label for="salesInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Sales</label>
-                        <input type="number" id="salesInput" step="any" min="0" inputmode="decimal" placeholder="0" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-mono font-semibold text-lg">
-                    </div>
-                    <div>
-                        <label for="returnInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Return (Display Only)</label>
-                        <input type="number" id="returnInput" step="any" min="0" inputmode="decimal" placeholder="0" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 font-mono font-semibold text-lg">
-                    </div>
-                    <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 flex flex-col justify-between" id="achCard">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Ach%</span>
-                            <span id="achBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">Waiting</span>
-                        </div>
-                        <div class="mt-1">
-                            <div id="achDisplay" class="font-mono text-2xl font-extrabold text-slate-900">0.0%</div>
-                            <div class="w-full bg-slate-200/80 h-2 rounded-full mt-2 overflow-hidden">
-                                <div id="achProgressBar" class="h-full bg-slate-400 rounded-full transition-all duration-300" style="width: 0%;"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
-                    <div>
-                        <label for="qtyInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Qty</label>
-                        <input type="number" id="qtyInput" step="1" min="0" inputmode="numeric" placeholder="0" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-mono font-semibold text-lg">
-                    </div>
-                    <div>
-                        <label for="transInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Trans</label>
-                        <input type="number" id="transInput" step="1" min="0" inputmode="numeric" placeholder="0" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-mono font-semibold text-lg">
-                    </div>
-                    <div class="rounded-2xl bg-blue-50/70 border border-blue-200/80 px-4 py-3 flex flex-col justify-center">
-                        <span class="text-xs font-bold uppercase tracking-wider text-blue-600/80">Conv</span>
-                        <div id="convDisplay" class="font-mono text-2xl font-extrabold text-blue-900 mt-0.5">0.0%</div>
-                    </div>
-                </div>
-
-                <div class="mt-6">
-                    <label for="trafficInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Traffic</label>
-                    <input type="number" id="trafficInput" step="1" min="0" inputmode="numeric" placeholder="0" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-mono font-semibold text-lg">
-                </div>
-
-                <div class="grid grid-cols-2 gap-4 mt-6">
-                    <div class="rounded-2xl bg-slate-900 text-white p-4 sm:p-5 shadow-md">
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block">ATV</span>
-                        <div id="atvDisplay" class="font-mono text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-1">0.00</div>
-                        <span class="text-[11px] text-slate-400 mt-1 block">Sales ÷ Trans</span>
-                    </div>
-                    <div class="rounded-2xl bg-slate-900 text-white p-4 sm:p-5 shadow-md">
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block">UPT</span>
-                        <div id="uptDisplay" class="font-mono text-2xl sm:text-3xl font-extrabold text-sky-400 mt-1">0.00</div>
-                        <span class="text-[11px] text-slate-400 mt-1 block">Qty ÷ Trans</span>
-                    </div>
-                </div>
-            </section>
-
-            <aside class="lg:col-span-5 lg:sticky lg:top-8 space-y-4">
-                <div class="bg-slate-900 rounded-3xl shadow-2xl shadow-slate-900/20 border border-slate-800 p-6 sm:p-7 text-slate-100">
-                    <div class="flex items-center justify-between mb-4">
-                        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300">Live Report Preview</h2>
-                        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700">WhatsApp Ready</span>
-                    </div>
-                    <pre id="reportPreview" class="font-mono text-sm leading-relaxed bg-slate-950/90 border border-slate-800 rounded-2xl p-5 text-slate-200 whitespace-pre-wrap select-all overflow-x-auto"></pre>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
-                        <button id="copyBtn" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-white text-slate-900 font-bold text-sm hover:bg-slate-100">Copy Report</button>
-                        <button id="whatsappBtn" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-emerald-500 text-white font-bold text-sm hover:bg-emerald-400">Share on WhatsApp</button>
-                    </div>
-                </div>
-            </aside>
-        </main>
-    </div>
-
-    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
-        <div class="bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl border border-slate-700 text-sm font-semibold">
-            <span id="toastMessage">Report copied to clipboard!</span>
+  <!-- التطبيق الرئيسي -->
+  <main class="min-h-screen max-w-xl mx-auto p-5 flex flex-col gap-5">
+    <header class="flex items-center justify-between pt-2">
+      <div class="flex items-center gap-3">
+        <img src="./34084865-8484-4E00-A424-F36C3B819C68.PNG" alt="Quick Sales" class="w-11 h-11 rounded-xl object-cover border border-slate-700" />
+        <div>
+          <h1 class="text-lg font-extrabold leading-tight">Quick Sales</h1>
+          <p class="text-xs text-slate-400">متابعة مؤشرات الأداء اليومية (KPI)</p>
         </div>
-    </div>
+      </div>
+      <button id="show-splash-btn" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200">
+        الشعار
+      </button>
+    </header>
 
-    <script>
-        (function () {
-            'use strict';
+    <section class="grid grid-cols-2 gap-3">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+        <label for="sales-input" class="block text-xs text-slate-400 mb-1">إجمالي المبيعات</label>
+        <input id="sales-input" type="number" inputmode="decimal" value="0" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-base font-bold text-emerald-400 focus:outline-none focus:border-emerald-500" />
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+        <label for="invoices-input" class="block text-xs text-slate-400 mb-1">عدد الفواتير</label>
+        <input id="invoices-input" type="number" inputmode="numeric" value="0" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-base font-bold text-sky-400 focus:outline-none focus:border-sky-500" />
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+        <label for="items-input" class="block text-xs text-slate-400 mb-1">عدد القطع</label>
+        <input id="items-input" type="number" inputmode="numeric" value="0" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-base font-bold text-amber-300 focus:outline-none focus:border-amber-400" />
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+        <label for="target-input" class="block text-xs text-slate-400 mb-1">الهدف اليومي</label>
+        <input id="target-input" type="number" inputmode="decimal" value="1000" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-base font-bold text-slate-100 focus:outline-none focus:border-slate-500" />
+      </div>
+    </section>
 
-            let splashDismissed = false;
-            function hideSplashNow() {
-                if (splashDismissed) return;
-                splashDismissed = true;
-                const splash = document.getElementById('splashScreen');
-                if (!splash) return;
-                splash.style.pointerEvents = 'none';
-                splash.style.opacity = '0';
-                setTimeout(() => {
-                    splash.style.display = 'none';
-                    if (splash.parentNode) splash.parentNode.removeChild(splash);
-                }, 480);
-            }
-            window.__hideSplash = hideSplashNow;
-            setTimeout(hideSplashNow, 1800);
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between text-sm">
+        <span class="text-slate-400">متوسط الفاتورة (ATV)</span>
+        <span id="atv-val" class="font-bold text-white">0.00</span>
+      </div>
+      <div class="flex items-center justify-between text-sm">
+        <span class="text-slate-400">متوسط القطع للفاتورة (UPT)</span>
+        <span id="upt-val" class="font-bold text-white">0.00</span>
+      </div>
+      <div class="flex items-center justify-between text-sm">
+        <span class="text-slate-400">نسبة تحقيق الهدف</span>
+        <span id="ach-val" class="font-bold text-emerald-400">0%</span>
+      </div>
+    </section>
 
-            const dateInput = document.getElementById('dateInput');
-            const storeInput = document.getElementById('storeInput');
-            const targetInput = document.getElementById('targetInput');
-            const salesInput = document.getElementById('salesInput');
-            const returnInput = document.getElementById('returnInput');
-            const qtyInput = document.getElementById('qtyInput');
-            const transInput = document.getElementById('transInput');
-            const trafficInput = document.getElementById('trafficInput');
+    <button id="share-wa-btn" type="button" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition">
+      مشاركة التقرير عبر واتساب
+    </button>
+  </main>
 
-            const achCard = document.getElementById('achCard');
-            const achBadge = document.getElementById('achBadge');
-            const achDisplay = document.getElementById('achDisplay');
-            const achProgressBar = document.getElementById('achProgressBar');
-            const convDisplay = document.getElementById('convDisplay');
-            const atvDisplay = document.getElementById('atvDisplay');
-            const uptDisplay = document.getElementById('uptDisplay');
-            const reportPreview = document.getElementById('reportPreview');
+  <script>
+    const splash = document.getElementById('splash-screen');
+    const enterBtn = document.getElementById('enter-app-btn');
+    const showSplashBtn = document.getElementById('show-splash-btn');
 
-            const copyBtn = document.getElementById('copyBtn');
-            const whatsappBtn = document.getElementById('whatsappBtn');
-            const resetBtn = document.getElementById('resetBtn');
-            const toast = document.getElementById('toast');
-            const toastMessage = document.getElementById('toastMessage');
+    function hideSplash() {
+      splash.classList.add('hidden-splash');
+      setTimeout(() => { splash.style.display = 'none'; }, 260);
+    }
 
-            const STORAGE_KEY_STORE = 'quick_sales_last_store';
-            let toastTimer = null;
+    enterBtn.addEventListener('click', hideSplash);
+    showSplashBtn.addEventListener('click', () => {
+      splash.style.display = 'flex';
+      requestAnimationFrame(() => splash.classList.remove('hidden-splash'));
+    });
 
-            function setTodayDate() {
-                const now = new Date();
-                dateInput.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-            }
+    const salesEl = document.getElementById('sales-input');
+    const invEl = document.getElementById('invoices-input');
+    const itemsEl = document.getElementById('items-input');
+    const targetEl = document.getElementById('target-input');
+    const atvEl = document.getElementById('atv-val');
+    const uptEl = document.getElementById('upt-val');
+    const achEl = document.getElementById('ach-val');
 
-            function loadSavedStore() {
-                try {
-                    const saved = localStorage.getItem(STORAGE_KEY_STORE);
-                    if (saved) storeInput.value = saved;
-                } catch (e) {}
-            }
+    function calcKPI() {
+      const sales = parseFloat(salesEl.value) || 0;
+      const inv = parseFloat(invEl.value) || 0;
+      const items = parseFloat(itemsEl.value) || 0;
+      const target = parseFloat(targetEl.value) || 0;
 
-            function saveStoreName(name) {
-                try { localStorage.setItem(STORAGE_KEY_STORE, name); } catch (e) {}
-            }
+      const atv = inv > 0 ? sales / inv : 0;
+      const upt = inv > 0 ? items / inv : 0;
+      const ach = target > 0 ? (sales / target) * 100 : 0;
 
-            function parseNum(value) {
-                const num = parseFloat(value);
-                return Number.isFinite(num) && num >= 0 ? num : 0;
-            }
+      atvEl.textContent = atv.toFixed(2);
+      uptEl.textContent = upt.toFixed(2);
+      achEl.textContent = ach.toFixed(1) + '%';
+    }
 
-            function formatRawInput(valStr, isInteger = false) {
-                if (!valStr) return '0';
-                const num = parseNum(valStr);
-                if (isInteger) return Math.round(num).toLocaleString('en-US');
-                return Number.isInteger(num)
-                    ? num.toLocaleString('en-US')
-                    : num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            }
+    [salesEl, invEl, itemsEl, targetEl].forEach((el) => el.addEventListener('input', calcKPI));
+    calcKPI();
 
-            function showToast(msg) {
-                toastMessage.textContent = msg;
-                toast.classList.remove('opacity-0', 'translate-y-4');
-                toast.classList.add('opacity-100', 'translate-y-0');
-                if (toastTimer) clearTimeout(toastTimer);
-                toastTimer = setTimeout(() => {
-                    toast.classList.remove('opacity-100', 'translate-y-0');
-                    toast.classList.add('opacity-0', 'translate-y-4');
-                }, 2400);
-            }
+    document.getElementById('share-wa-btn').addEventListener('click', () => {
+      const text =
+        `تقرير Quick Sales اليومي\n` +
+        `المبيعات: ${salesEl.value}\n` +
+        `الفواتير: ${invEl.value}\n` +
+        `القطع: ${itemsEl.value}\n` +
+        `ATV: ${atvEl.textContent} | UPT: ${uptEl.textContent}\n` +
+        `تحقيق الهدف: ${achEl.textContent}`;
+      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
+    });
 
-            function updateAchVisuals(ach, hasTarget) {
-                const clampedWidth = Math.min(Math.max(ach, 0), 100);
-                achProgressBar.style.width = `${hasTarget ? clampedWidth : 0}%`;
-                achCard.className = 'rounded-2xl border p-3.5 flex flex-col justify-between transition-colors';
-                achBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full';
-                achDisplay.className = 'font-mono text-2xl font-extrabold';
-                achProgressBar.className = 'h-full rounded-full transition-all duration-300';
-
-                if (!hasTarget) {
-                    achCard.classList.add('bg-slate-50', 'border-slate-200');
-                    achBadge.classList.add('bg-slate-200', 'text-slate-600');
-                    achBadge.textContent = 'Waiting';
-                    achDisplay.classList.add('text-slate-900');
-                    achProgressBar.classList.add('bg-slate-400');
-                } else if (ach >= 100) {
-                    achCard.classList.add('bg-emerald-50/80', 'border-emerald-200');
-                    achBadge.classList.add('bg-emerald-100', 'text-emerald-700');
-                    achBadge.textContent = 'On Target';
-                    achDisplay.classList.add('text-emerald-700');
-                    achProgressBar.classList.add('bg-emerald-500');
-                } else if (ach >= 75) {
-                    achCard.classList.add('bg-amber-50/80', 'border-amber-200');
-                    achBadge.classList.add('bg-amber-100', 'text-amber-700');
-                    achBadge.textContent = 'Close';
-                    achDisplay.classList.add('text-amber-700');
-                    achProgressBar.classList.add('bg-amber-500');
-                } else {
-                    achCard.classList.add('bg-rose-50/80', 'border-rose-200');
-                    achBadge.classList.add('bg-rose-100', 'text-rose-700');
-                    achBadge.textContent = 'Behind';
-                    achDisplay.classList.add('text-rose-700');
-                    achProgressBar.classList.add('bg-rose-500');
-                }
-            }
-
-            function buildReportText(kpis) {
-                return `Date: ${dateInput.value || '-'}
-Store: ${storeInput.value.trim() || '-'}
-——————
-Target: ${formatRawInput(targetInput.value)}
-Sales: ${formatRawInput(salesInput.value)}
-Return: ${formatRawInput(returnInput.value)}
-Ach%: ${kpis.achFormatted}
-——————
-Qty: ${formatRawInput(qtyInput.value, true)}
-Trans: ${formatRawInput(transInput.value, true)}
-Conv: ${kpis.convFormatted}
-——————
-Traffic: ${formatRawInput(trafficInput.value, true)}
-——————
-ATV: ${kpis.atvFormatted}
-UPT: ${kpis.uptFormatted}`;
-            }
-
-            function calculateAndRender() {
-                const target = parseNum(targetInput.value);
-                const sales = parseNum(salesInput.value);
-                const qty = parseNum(qtyInput.value);
-                const trans = parseNum(transInput.value);
-                const traffic = parseNum(trafficInput.value);
-
-                const ach = target > 0 ? (sales / target) * 100 : 0;
-                const conv = traffic > 0 ? (trans / traffic) * 100 : 0;
-                const atv = trans > 0 ? sales / trans : 0;
-                const upt = trans > 0 ? qty / trans : 0;
-
-                const achFormatted = `${ach.toFixed(1)}%`;
-                const convFormatted = `${conv.toFixed(1)}%`;
-                const atvFormatted = atv.toFixed(2);
-                const uptFormatted = upt.toFixed(2);
-
-                achDisplay.textContent = achFormatted;
-                convDisplay.textContent = convFormatted;
-                atvDisplay.textContent = atvFormatted;
-                uptDisplay.textContent = uptFormatted;
-                updateAchVisuals(ach, target > 0);
-                reportPreview.textContent = buildReportText({ achFormatted, convFormatted, atvFormatted, uptFormatted });
-            }
-
-            function copyReport() {
-                const textarea = document.createElement('textarea');
-                textarea.value = reportPreview.textContent;
-                textarea.setAttribute('readonly', '');
-                textarea.style.position = 'fixed';
-                textarea.style.opacity = '0';
-                document.body.appendChild(textarea);
-                textarea.select();
-                try {
-                    document.execCommand('copy');
-                    showToast('Report copied to clipboard!');
-                } catch (err) {
-                    showToast('Unable to copy. Please copy manually.');
-                } finally {
-                    document.body.removeChild(textarea);
-                }
-            }
-
-            function shareOnWhatsApp() {
-                window.open(`https://wa.me/?text=${encodeURIComponent(reportPreview.textContent)}`, '_blank', 'noopener,noreferrer');
-            }
-
-            function resetFields() {
-                targetInput.value = '';
-                salesInput.value = '';
-                returnInput.value = '';
-                qtyInput.value = '';
-                transInput.value = '';
-                trafficInput.value = '';
-                calculateAndRender();
-                showToast('Numeric fields cleared.');
-            }
-
-            [dateInput, storeInput, targetInput, salesInput, returnInput, qtyInput, transInput, trafficInput]
-                .forEach(input => input.addEventListener('input', () => {
-                    if (input === storeInput) saveStoreName(storeInput.value);
-                    calculateAndRender();
-                }));
-
-            copyBtn.addEventListener('click', copyReport);
-            whatsappBtn.addEventListener('click', shareOnWhatsApp);
-            resetBtn.addEventListener('click', resetFields);
-
-            setTodayDate();
-            loadSavedStore();
-            calculateAndRender();
-        })();
-    </script>
-
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js');
-            });
-        }
-    </script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
